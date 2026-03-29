@@ -1,0 +1,55 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h4 class="mb-0">
+            {{ pedidoId ? 'Editar pedido de distribución' : 'Nuevo pedido de distribución' }}
+          </h4>
+          <small *ngIf="articulo">Artículo: {{ articulo.sku }} - {{ articulo.descripcion }}</small>
+        </div>
+        <div class="card-body">
+          <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+          <form (ngSubmit)="savePedido()">
+            <div class="mb-3" *ngIf="pedidoId">
+              <label for="articuloId" class="form-label">Articulo destino</label>
+              <select id="articuloId" class="form-select" [(ngModel)]="pedido.articuloId" name="articuloId" required>
+                <option *ngFor="let item of articulosDisponibles" [ngValue]="item.id">
+                  {{ item.sku }} - {{ item.descripcion }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="fechaDistribucion" class="form-label">Fecha de distribución</label>
+              <input id="fechaDistribucion" type="date" class="form-control" [(ngModel)]="pedido.fechaDistribucion" name="fechaDistribucion" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="tiendaDestino" class="form-label">Tienda / Destino</label>
+              <input id="tiendaDestino" type="text" class="form-control" [(ngModel)]="pedido.tiendaDestino" name="tiendaDestino" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="cantidadPiezas" class="form-label">Cantidad de piezas</label>
+              <input id="cantidadPiezas" type="number" class="form-control" [(ngModel)]="pedido.cantidadPiezas" name="cantidadPiezas" min="1" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="estatus" class="form-label">Estatus</label>
+              <select id="estatus" class="form-select" [(ngModel)]="pedido.estatus" name="estatus" required>
+                <option *ngFor="let status of estatusOptions" [value]="status.value">{{ status.label }}</option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+              <button type="submit" class="btn btn-success">{{ pedidoId ? 'Guardar cambios' : 'Crear pedido' }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

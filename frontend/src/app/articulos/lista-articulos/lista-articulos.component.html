@@ -1,0 +1,116 @@
+<div class="catalog-dashboard">
+  <aside class="catalog-sidebar">
+    <div class="sidebar-top">
+      <h3>Distribucion</h3>
+      <p>Panel principal</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button type="button" class="sidebar-link active" (click)="goToCatalog()">
+        <i class="fa-solid fa-house"></i>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="sidebar-link" (click)="goToCatalog()">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>Inventario</span>
+      </button>
+      <button type="button" class="sidebar-link" (click)="goToSettings()">
+        <i class="fa-solid fa-gear"></i>
+        <span>Configuracion</span>
+      </button>
+    </nav>
+
+    <button type="button" class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Cerrar sesion</span>
+    </button>
+  </aside>
+
+  <main class="catalog-content">
+    <header class="catalog-header">
+      <div>
+        <h1>Catalogo de Articulos</h1>
+        <p>Administra articulos y revisa su estado operativo.</p>
+      </div>
+      <button class="new-btn" (click)="createArticulo()">
+        <i class="fa-solid fa-plus"></i>
+        <span>Nuevo articulo</span>
+      </button>
+    </header>
+
+    <section class="widgets-row" *ngIf="!loading">
+      <article class="widget-card">
+        <div class="widget-icon widget-blue"><i class="fa-solid fa-box-open"></i></div>
+        <div>
+          <h2>{{ totalArticulos }}</h2>
+          <p>Total de Articulos</p>
+        </div>
+      </article>
+
+      <article class="widget-card">
+        <div class="widget-icon widget-green"><i class="fa-solid fa-tags"></i></div>
+        <div>
+          <h2>{{ totalCategorias }}</h2>
+          <p>Categorias</p>
+        </div>
+      </article>
+
+      <article class="widget-card">
+        <div class="widget-icon widget-orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <h2>{{ stockBajo }}</h2>
+          <p>Stock Bajo</p>
+        </div>
+      </article>
+    </section>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Cargando articulos...</p>
+    </div>
+
+    <section *ngIf="!loading && articulos.length > 0" class="table-shell">
+      <table class="table align-middle mb-0 modern-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Descripcion</th>
+            <th>Familia</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let articulo of articulos">
+            <td class="fw-semibold">{{ articulo.sku }}</td>
+            <td>{{ articulo.descripcion }}</td>
+            <td>{{ articulo.familia }}</td>
+            <td>
+              <div class="actions-wrap">
+                <button class="icon-btn" (click)="viewArticulo(articulo.id)" title="Ver detalle" aria-label="Ver detalle">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+                <button class="icon-btn" (click)="editArticulo(articulo.id)" title="Editar" aria-label="Editar articulo">
+                  <i class="fa-regular fa-pen-to-square"></i>
+                </button>
+                <button class="icon-btn danger" (click)="deleteArticulo(articulo.id)" title="Eliminar" aria-label="Eliminar articulo">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div *ngIf="!loading && articulos.length === 0" class="empty-state">
+      <h3>No hay articulos registrados</h3>
+      <p>Crea el primer articulo para iniciar tu catalogo.</p>
+      <button class="new-btn" (click)="createArticulo()">
+        <i class="fa-solid fa-plus"></i>
+        <span>Nuevo articulo</span>
+      </button>
+    </div>
+  </main>
+</div>
