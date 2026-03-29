@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Objects;
 
 @Service
 public class PedidoService {
@@ -38,18 +39,20 @@ public class PedidoService {
 
     @Transactional
     public PedidoDistribucionDTO createPedido(Long articuloId, PedidoDistribucionDTO pedidoDTO, String idempotencyKey) {
-        articuloRepository.findById(articuloId)
-            .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + articuloId));
+        Long safeArticuloId = Objects.requireNonNull(articuloId, "articuloId no puede ser nulo");
+        articuloRepository.findById(safeArticuloId)
+            .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + safeArticuloId));
 
-        String payloadHash = buildPayloadHash(articuloId, pedidoDTO);
+        String payloadHash = buildPayloadHash(safeArticuloId, pedidoDTO);
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             IdempotencyRequest existing = idempotencyRequestRepository.findByRequestKey(idempotencyKey).orElse(null);
             if (existing != null) {
-                if (!existing.getArticuloId().equals(articuloId) || !existing.getPayloadHash().equals(payloadHash)) {
+                if (!existing.getArticuloId().equals(safeArticuloId) || !existing.getPayloadHash().equals(payloadHash)) {
                     throw new ConflictException("La llave de idempotencia ya fue usada con un payload distinto.");
                 }
-                PedidoDistribucion pedidoExistente = pedidoRepository.findById(existing.getPedidoId())
+                Long existingPedidoId = Objects.requireNonNull(existing.getPedidoId(), "El registro idempotente no contiene pedidoId");
+                PedidoDistribucion pedidoExistente = pedidoRepository.findById(existingPedidoId)
                         .orElseThrow(() -> new ResourceNotFoundException("No se encontró el pedido asociado a la llave idempotente."));
                 return convertToDTO(pedidoExistente);
             }
@@ -57,7 +60,7 @@ public class PedidoService {
 
         try {
             StoredProcedureQuery query = entityManager.createNamedStoredProcedureQuery("sp_CrearPedido");
-            query.setParameter("articulo_id", articuloId);
+            query.setParameter("articulo_id", safeArticuloId);
             query.setParameter("fecha_distribucion", pedidoDTO.getFechaDistribucion().toString());
             query.setParameter("tienda_destino", pedidoDTO.getTiendaDestino());
             query.setParameter("cantidad_piezas", pedidoDTO.getCantidadPiezas());
@@ -76,7 +79,7 @@ public class PedidoService {
             if (idempotencyKey != null && !idempotencyKey.isBlank()) {
                 IdempotencyRequest request = new IdempotencyRequest();
                 request.setRequestKey(idempotencyKey);
-                request.setArticuloId(articuloId);
+                request.setArticuloId(safeArticuloId);
                 request.setPayloadHash(payloadHash);
                 request.setPedidoId(nuevoId);
                 idempotencyRequestRepository.save(request);
@@ -93,13 +96,15 @@ public class PedidoService {
 
     @Transactional
     public PedidoDistribucionDTO updatePedido(Long pedidoId, PedidoDistribucionDTO pedidoDTO) {
-        PedidoDistribucion pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + pedidoId));
+        Long safePedidoId = Objects.requireNonNull(pedidoId, "pedidoId no puede ser nulo");
+        PedidoDistribucion pedido = pedidoRepository.findById(safePedidoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + safePedidoId));
 
         if (pedidoDTO.getArticuloId() != null &&
                 (pedido.getArticulo() == null || !pedidoDTO.getArticuloId().equals(pedido.getArticulo().getId()))) {
-            Articulo nuevoArticulo = articuloRepository.findById(pedidoDTO.getArticuloId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + pedidoDTO.getArticuloId()));
+            Long targetArticuloId = Objects.requireNonNull(pedidoDTO.getArticuloId(), "El artículo destino no puede ser nulo");
+            Articulo nuevoArticulo = articuloRepository.findById(targetArticuloId)
+                .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + targetArticuloId));
             pedido.setArticulo(nuevoArticulo);
         }
 
@@ -114,18 +119,22 @@ public class PedidoService {
 
     @Transactional
     public void deletePedido(Long pedidoId) {
-        PedidoDistribucion pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + pedidoId));
-        pedidoRepository.delete(pedido);
+        Long safePedidoId = Objects.requireNonNull(pedidoId, "pedidoId no puede ser nulo");
+        PedidoDistribucion pedido = pedidoRepository.findById(safePedidoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + safePedidoId));
+        pedidoRepository.delete(Objects.requireNonNull(pedido, "pedido no puede ser nulo"));
     }
 
     @Transactional
     public PedidoDistribucionDTO reassignPedido(Long pedidoId, Long nuevoArticuloId) {
-        PedidoDistribucion pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + pedidoId));
+        Long safePedidoId = Objects.requireNonNull(pedidoId, "pedidoId no puede ser nulo");
+        Long safeNuevoArticuloId = Objects.requireNonNull(nuevoArticuloId, "nuevoArticuloId no puede ser nulo");
 
-        Articulo nuevoArticulo = articuloRepository.findById(nuevoArticuloId)
-                .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + nuevoArticuloId));
+        PedidoDistribucion pedido = pedidoRepository.findById(safePedidoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + safePedidoId));
+
+        Articulo nuevoArticulo = articuloRepository.findById(safeNuevoArticuloId)
+            .orElseThrow(() -> new ResourceNotFoundException("Artículo no encontrado con ID: " + safeNuevoArticuloId));
 
         pedido.setArticulo(nuevoArticulo);
         PedidoDistribucion reassignedPedido = pedidoRepository.save(pedido);
