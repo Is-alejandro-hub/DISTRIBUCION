@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Articulo, Pedido } from '../../models/articulo.model';
 import { ArticuloService } from '../../services/articulo.service';
 import { PedidoService } from '../../services/pedido.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   standalone: false,
@@ -20,6 +21,7 @@ export class DetalleArticuloComponent implements OnInit {
     private router: Router,
     private articuloService: ArticuloService,
     private pedidoService: PedidoService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -84,12 +86,29 @@ export class DetalleArticuloComponent implements OnInit {
     }
 
     this.pedidoService.delete(pedidoId).subscribe({
-      next: () => this.loadArticulo(this.articulo!.id!),
+      next: () => {
+        if (this.articulo?.pedidos) {
+          this.articulo = {
+            ...this.articulo,
+            pedidos: this.articulo.pedidos.filter(p => p.id !== pedidoId)
+          };
+          this.cdr.detectChanges();
+        }
+      },
       error: () => this.errorMessage = 'No se pudo eliminar el pedido.'
     });
   }
 
   hasPedidos(): boolean {
     return !!this.articulo?.pedidos?.length;
+  }
+
+  goToCatalog(): void {
+    this.router.navigate(['/articulos']);
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

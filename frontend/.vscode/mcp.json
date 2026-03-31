@@ -1,5 +1,5 @@
 {
-  // For more information, visit: https://angular.dev/ai/mcp
+  // For more information, visit: https://angular.dev/tools/cli
   "servers": {
     "angular-cli": {
       "command": "npx",

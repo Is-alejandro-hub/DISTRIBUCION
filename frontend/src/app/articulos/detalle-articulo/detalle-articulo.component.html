@@ -1,59 +1,103 @@
-<div class="container mt-4" *ngIf="!loading">
-  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-
-  <div *ngIf="articulo as articuloItem">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div>
-        <h2>Detalle del Artículo</h2>
-        <p class="text-secondary">SKU: {{ articuloItem.sku }} | Familia: {{ articuloItem.familia }}</p>
-      </div>
-      <div>
-        <button class="btn btn-secondary me-2" (click)="backToList()">Volver</button>
-        <button class="btn btn-warning" (click)="editArticulo()">Editar artículo</button>
-      </div>
+<div class="detail-dashboard">
+  <aside class="detail-sidebar">
+    <div class="sidebar-top">
+      <h3>Distribucion</h3>
+      <p>Panel principal</p>
     </div>
 
-    <div class="card mb-4">
-      <div class="card-body">
-        <h5>Información del artículo</h5>
-        <p><strong>SKU:</strong> {{ articuloItem.sku }}</p>
-        <p><strong>Descripción:</strong> {{ articuloItem.descripcion }}</p>
-        <p><strong>Familia:</strong> {{ articuloItem.familia }}</p>
-      </div>
+    <nav class="sidebar-nav">
+      <button type="button" class="sidebar-link active" (click)="goToCatalog()">
+        <i class="fa-solid fa-house"></i>
+        <span>Inicio</span>
+      </button>
+    </nav>
+
+    <button type="button" class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Cerrar sesion</span>
+    </button>
+  </aside>
+
+  <main class="detail-content">
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Cargando detalle del articulo...</p>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4>Pedidos de distribución</h4>
-      <button class="btn btn-success" (click)="createPedido()">Nuevo pedido</button>
-    </div>
+    <ng-container *ngIf="!loading && articulo as articuloItem">
+      <header class="detail-header">
+        <div>
+          <h1>Detalle del articulo</h1>
+          <p>SKU: {{ articuloItem.sku }} | Familia: {{ articuloItem.familia }}</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="ghost-btn" (click)="backToList()">Volver</button>
+          <button type="button" class="edit-btn" (click)="editArticulo()">Editar articulo</button>
+        </div>
+      </header>
 
-    <table *ngIf="hasPedidos()" class="table table-striped table-bordered">
-      <thead class="table-dark">
-        <tr>
-          <th>Fecha</th>
-          <th>Tienda / Destino</th>
-          <th>Cantidad</th>
-          <th>Estatus</th>
-          <th class="text-center">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let pedido of articuloItem.pedidos ?? []">
-          <td>{{ pedido.fechaDistribucion }}</td>
-          <td>{{ pedido.tiendaDestino }}</td>
-          <td>{{ pedido.cantidadPiezas }}</td>
-          <td>{{ pedido.estatus }}</td>
-          <td class="text-center">
-            <button class="btn btn-sm btn-warning me-2" (click)="editPedido(pedido)">Editar</button>
-            <button class="btn btn-sm btn-danger" (click)="deletePedido(pedido.id)">Eliminar</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
 
-    <div *ngIf="!hasPedidos()" class="alert alert-info">
-      No hay pedidos registrados para este artículo.
-    </div>
-  </div>
+      <section class="info-card">
+        <h3>Informacion del articulo</h3>
+        <div class="info-grid">
+          <div>
+            <span class="label">SKU</span>
+            <p>{{ articuloItem.sku }}</p>
+          </div>
+          <div>
+            <span class="label">Familia</span>
+            <p>{{ articuloItem.familia }}</p>
+          </div>
+          <div class="wide">
+            <span class="label">Descripcion</span>
+            <p>{{ articuloItem.descripcion }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="pedido-section">
+        <div class="pedido-header">
+          <h3>Pedidos de distribucion</h3>
+          <button type="button" class="new-btn" (click)="createPedido()">
+            <i class="fa-solid fa-plus"></i>
+            <span>Nuevo pedido</span>
+          </button>
+        </div>
+
+        <div *ngIf="hasPedidos()" class="table-shell">
+          <table class="table align-middle mb-0 modern-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tienda / Destino</th>
+                <th>Cantidad</th>
+                <th>Estatus</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let pedido of articuloItem.pedidos ?? []">
+                <td>{{ pedido.fechaDistribucion }}</td>
+                <td>{{ pedido.tiendaDestino }}</td>
+                <td>{{ pedido.cantidadPiezas }}</td>
+                <td>{{ pedido.estatus }}</td>
+                <td>
+                  <div class="actions-wrap">
+                    <button type="button" class="icon-btn" (click)="editPedido(pedido)">Editar</button>
+                    <button type="button" class="icon-btn danger" (click)="deletePedido(pedido.id)">Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="!hasPedidos()" class="empty-state">
+          <h4>No hay pedidos registrados</h4>
+          <p>Este articulo aun no tiene pedidos de distribucion.</p>
+        </div>
+      </section>
+    </ng-container>
+  </main>
 </div>
-<div *ngIf="loading" class="container mt-4 text-center">Cargando detalle del artículo...</div>

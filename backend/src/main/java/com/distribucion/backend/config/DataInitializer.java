@@ -5,6 +5,7 @@ import com.distribucion.backend.entity.Articulo;
 import com.distribucion.backend.entity.Usuario;
 import com.distribucion.backend.repository.ArticuloRepository;
 import com.distribucion.backend.repository.UsuarioRepository;
+import com.distribucion.backend.security.AESEncryptionUtil;
 import com.distribucion.backend.service.AuthService;
 import com.distribucion.backend.service.PedidoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,9 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private PedidoService pedidoService;
 
+    @Autowired
+    private AESEncryptionUtil aesEncryptionUtil;
+
     @Override
     public void run(String... args) throws Exception {
         initializeDefaultUser();
@@ -35,13 +39,34 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void initializeDefaultUser() throws Exception {
-        if (!usuarioRepository.existsByUsername("admin")) {
+        Usuario admin = usuarioRepository.findByUsername("admin").orElse(null);
+
+        if (admin == null) {
             Usuario usuario = new Usuario();
             usuario.setUsername("admin");
             usuario.setPassword("Admin123!");
             usuario.setEmail("admin@distribucion.local");
             authService.register(usuario);
             System.out.println("Usuario inicial 'admin' creado con contraseña 'Admin123!'");
+            return;
+        }
+
+        boolean shouldResetPassword = false;
+        try {
+            String decryptedPassword = aesEncryptionUtil.decrypt(admin.getPassword());
+            shouldResetPassword = !"Admin123!".equals(decryptedPassword);
+        } catch (Exception ex) {
+            // If old password cannot be decrypted with current AES key, re-seed default credentials.
+            shouldResetPassword = true;
+        }
+
+        if (shouldResetPassword) {
+            admin.setPassword(aesEncryptionUtil.encrypt("Admin123!"));
+            if (admin.getEmail() == null || admin.getEmail().isBlank()) {
+                admin.setEmail("admin@distribucion.local");
+            }
+            usuarioRepository.save(admin);
+            System.out.println("Usuario 'admin' actualizado con contraseña 'Admin123!' usando la clave AES actual.");
         }
     }
 

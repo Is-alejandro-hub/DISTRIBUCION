@@ -1,11 +1,12 @@
 <div class="login-container">
-  <div class="glass-card">
+  <div class="login-card">
     <div class="login-header">
-      <div class="avatar-icon" aria-hidden="true">
-        <i class="fa-regular fa-user"></i>
+      <div class="brand-pill" aria-hidden="true">
+        <i class="fa-solid fa-box-open"></i>
+        <span>Distribucion</span>
       </div>
-      <h2>Bienvenido</h2>
-      <p>Inicia sesion para continuar</p>
+      <h2>Acceso al Panel</h2>
+      <p>Inicia sesion para administrar articulos y pedidos.</p>
     </div>
 
     <div *ngIf="errorMessage" class="alert alert-danger mb-4">{{ errorMessage }}</div>
@@ -54,7 +55,7 @@
       </div>
 
       <button type="submit" class="submit-btn w-100">
-        <span>INGRESAR</span>
+        <span>Entrar</span>
         <i class="fa-solid fa-arrow-right"></i>
       </button>
     </form>

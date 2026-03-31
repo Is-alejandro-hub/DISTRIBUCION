@@ -12,7 +12,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO [PedidosDistribucion]
+    INSERT INTO [pedidos_distribucion]
         (articulo_id, fecha_distribucion, tienda_destino, cantidad_piezas, estatus, fecha_creacion)
     VALUES
         (@articulo_id,

@@ -1,36 +1,68 @@
-<div class="container mt-4">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      <div class="card">
-        <div class="card-header bg-primary text-white">
-          <h4 class="mb-0">{{ isEdit ? 'Editar artículo' : 'Nuevo artículo' }}</h4>
-        </div>
-        <div class="card-body">
-          <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-
-          <form (ngSubmit)="saveArticulo()">
-            <div class="mb-3">
-              <label for="sku" class="form-label">SKU</label>
-              <input id="sku" type="text" class="form-control" [(ngModel)]="articulo.sku" name="sku" required>
-            </div>
-
-            <div class="mb-3">
-              <label for="descripcion" class="form-label">Descripción</label>
-              <input id="descripcion" type="text" class="form-control" [(ngModel)]="articulo.descripcion" name="descripcion" required>
-            </div>
-
-            <div class="mb-3">
-              <label for="familia" class="form-label">Familia</label>
-              <input id="familia" type="text" class="form-control" [(ngModel)]="articulo.familia" name="familia" required>
-            </div>
-
-            <div class="d-flex justify-content-between">
-              <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
-              <button type="submit" class="btn btn-primary">{{ isEdit ? 'Guardar cambios' : 'Crear artículo' }}</button>
-            </div>
-          </form>
-        </div>
-      </div>
+<div class="editor-dashboard">
+  <aside class="editor-sidebar">
+    <div class="sidebar-top">
+      <h3>Distribucion</h3>
+      <p>Panel principal</p>
     </div>
-  </div>
+
+    <nav class="sidebar-nav">
+      <button type="button" class="sidebar-link active" (click)="goToCatalog()">
+        <i class="fa-solid fa-house"></i>
+        <span>Inicio</span>
+      </button>
+    </nav>
+
+    <button type="button" class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Cerrar sesion</span>
+    </button>
+  </aside>
+
+  <main class="editor-content">
+    <header class="editor-header">
+      <div>
+        <h1>{{ isEdit ? 'Editar articulo' : 'Nuevo articulo' }}</h1>
+        <p>{{ isEdit ? 'Actualiza la informacion del articulo seleccionado.' : 'Completa los datos para registrar un nuevo articulo.' }}</p>
+      </div>
+      <button type="button" class="ghost-btn" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Volver</span>
+      </button>
+    </header>
+
+    <div *ngIf="loading && (!isEdit || !articulo.id)" class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Cargando articulo...</p>
+      <button *ngIf="isEdit" type="button" class="ghost-btn mt-2" (click)="retryLoad()">Reintentar</button>
+    </div>
+
+    <section class="form-shell">
+      <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+      <form (ngSubmit)="saveArticulo()" class="form-grid">
+        <div class="field-block">
+          <label for="sku" class="form-label">SKU</label>
+          <input id="sku" type="text" class="form-control" [(ngModel)]="articulo.sku" name="sku" required>
+        </div>
+
+        <div class="field-block field-wide">
+          <label for="descripcion" class="form-label">Descripcion</label>
+          <input id="descripcion" type="text" class="form-control" [(ngModel)]="articulo.descripcion" name="descripcion" required>
+        </div>
+
+        <div class="field-block">
+          <label for="familia" class="form-label">Familia</label>
+          <input id="familia" type="text" class="form-control" [(ngModel)]="articulo.familia" name="familia" required>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="ghost-btn" (click)="cancel()">Cancelar</button>
+          <button type="submit" class="save-btn" [disabled]="loading || (isEdit && !articulo.id)">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>{{ isEdit ? 'Guardar cambios' : 'Crear articulo' }}</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
 </div>

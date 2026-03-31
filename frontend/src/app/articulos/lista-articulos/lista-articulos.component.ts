@@ -34,9 +34,7 @@ export class ListaArticulosComponent implements OnInit {
     this.articuloService.getAll().subscribe({
       next: (data) => {
         this.articulos = data;
-        this.totalArticulos = data.length;
-        this.totalCategorias = new Set(data.map((item) => item.familia)).size;
-        this.stockBajo = data.filter((item) => (item.pedidos ?? []).length === 0).length;
+        this.recalculateMetrics();
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -80,9 +78,19 @@ export class ListaArticulosComponent implements OnInit {
     }
 
     this.articuloService.delete(id).subscribe({
-      next: () => this.loadArticulos(),
+      next: () => {
+        this.articulos = this.articulos.filter((item) => item.id !== id);
+        this.recalculateMetrics();
+        this.cdr.detectChanges();
+      },
       error: () => this.errorMessage = 'No se pudo eliminar el artículo.'
     });
+  }
+
+  private recalculateMetrics(): void {
+    this.totalArticulos = this.articulos.length;
+    this.totalCategorias = new Set(this.articulos.map((item) => item.familia)).size;
+    this.stockBajo = this.articulos.filter((item) => (item.pedidos ?? []).length === 0).length;
   }
 
   logout(): void {
@@ -93,9 +101,4 @@ export class ListaArticulosComponent implements OnInit {
   goToCatalog(): void {
     this.router.navigate(['/articulos']);
   }
-
-  goToSettings(): void {
-    window.alert('Configuracion disponible en una siguiente iteracion.');
-  }
-
 }

@@ -1,1 +1,208 @@
-/* dashboard.css global */
+.pedido-dashboard {
+	min-height: 100vh;
+	display: grid;
+	grid-template-columns: 260px 1fr;
+	background: #f8f9fa;
+}
+
+.pedido-sidebar {
+	background: #1a1a2e;
+	color: #f3f4f6;
+	padding: 28px 18px 18px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.sidebar-top h3 {
+	margin: 0;
+	font-size: 1.2rem;
+	font-weight: 700;
+}
+
+.sidebar-top p {
+	margin: 6px 0 0;
+	font-size: 0.88rem;
+	color: #aeb3c2;
+}
+
+.sidebar-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 24px;
+}
+
+.sidebar-link {
+	border: 0;
+	width: 100%;
+	text-align: left;
+	color: #d5d8e4;
+	background: transparent;
+	border-radius: 10px;
+	padding: 12px 14px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 500;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+	background: #242742;
+	color: #ffffff;
+}
+
+.logout-btn {
+	border: 0;
+	border-radius: 10px;
+	padding: 12px 14px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: #ffe3e3;
+	background: #2b203e;
+	font-weight: 600;
+}
+
+.logout-btn:hover {
+	background: #3a2550;
+}
+
+.pedido-content {
+	padding: 30px;
+}
+
+.pedido-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 20px;
+	margin-bottom: 24px;
+}
+
+.pedido-header h1 {
+	margin: 0;
+	font-size: 1.8rem;
+	font-weight: 800;
+	color: #1f2937;
+}
+
+.pedido-header p {
+	margin: 6px 0 0;
+	color: #6b7280;
+}
+
+.ghost-btn {
+	border: 1px solid #d0d8e4;
+	border-radius: 999px;
+	background: #ffffff;
+	color: #334155;
+	padding: 10px 16px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.loading-state,
+.form-shell {
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+}
+
+.loading-state {
+	padding: 36px;
+	text-align: center;
+}
+
+.loading-state p {
+	margin-top: 10px;
+	color: #6b7280;
+}
+
+.form-shell {
+	padding: 24px;
+}
+
+.form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(220px, 1fr));
+	gap: 16px;
+}
+
+.field-block {
+	display: flex;
+	flex-direction: column;
+}
+
+.field-wide {
+	grid-column: 1 / -1;
+}
+
+.form-label {
+	margin-bottom: 6px;
+	color: #334155;
+	font-weight: 600;
+}
+
+.form-control,
+.form-select {
+	border: 1px solid #dde3ec;
+	border-radius: 10px;
+	min-height: 44px;
+}
+
+.form-control:focus,
+.form-select:focus {
+	border-color: #94a3b8;
+	box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+}
+
+.form-actions {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 4px;
+}
+
+.save-btn {
+	border: 0;
+	border-radius: 999px;
+	padding: 11px 18px;
+	color: #ffffff;
+	background: #1f9d55;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 700;
+	box-shadow: 0 8px 18px rgba(31, 157, 85, 0.25);
+}
+
+@media (max-width: 991px) {
+	.pedido-dashboard {
+		grid-template-columns: 1fr;
+	}
+
+	.pedido-sidebar {
+		min-height: auto;
+		gap: 14px;
+	}
+}
+
+@media (max-width: 640px) {
+	.pedido-content {
+		padding: 18px;
+	}
+
+	.pedido-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.form-grid {
+		grid-template-columns: 1fr;
+	}
+}

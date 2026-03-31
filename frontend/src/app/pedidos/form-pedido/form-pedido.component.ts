@@ -1,8 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Articulo, Pedido } from '../../models/articulo.model';
 import { ArticuloService } from '../../services/articulo.service';
 import { PedidoService } from '../../services/pedido.service';
+import { AuthService } from '../../services/auth.service';
+import { NgForm } from '@angular/forms';
+import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
   standalone: false,
@@ -24,6 +27,7 @@ export class FormPedidoComponent implements OnInit {
   articulo?: Articulo;
   errorMessage = '';
   loading = false;
+  isSubmitting = false;
   createRequestKey = '';
   estatusOptions = [
     { value: 'PENDIENTE', label: 'Pendiente' },
@@ -36,25 +40,44 @@ export class FormPedidoComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private articuloService: ArticuloService,
-    private pedidoService: PedidoService
+    private pedidoService: PedidoService,
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    const articuloIdParam = this.route.snapshot.paramMap.get('articuloId');
-    const pedidoIdParam = this.route.snapshot.paramMap.get('pedidoId');
+    this.route.paramMap.subscribe((params) => {
+      this.errorMessage = '';
+      this.loading = false;
+      this.pedidoId = undefined;
+      this.isEdit = false;
 
-    if (articuloIdParam) {
+      this.pedido = {
+        fechaDistribucion: '',
+        tiendaDestino: '',
+        cantidadPiezas: 0,
+        estatus: 'PENDIENTE'
+      };
+
+      const articuloIdParam = params.get('articuloId');
+      const pedidoIdParam = params.get('pedidoId');
+
+      if (!articuloIdParam) {
+        this.errorMessage = 'Artículo no identificado.';
+        return;
+      }
+
       this.articuloId = Number(articuloIdParam);
       this.pedido.articuloId = this.articuloId;
+
       if (pedidoIdParam) {
         this.pedidoId = Number(pedidoIdParam);
         this.isEdit = true;
       }
+
       this.loadArticulosDisponibles();
       this.loadArticulo();
-    } else {
-      this.errorMessage = 'Artículo no identificado.';
-    }
+    });
   }
 
   loadArticulosDisponibles(): void {
@@ -73,8 +96,14 @@ export class FormPedidoComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
-    this.articuloService.getById(this.articuloId).subscribe({
+    if (this.isEdit) {
+      this.loading = true;
+      this.cdr.detectChanges();
+    }
+
+    this.articuloService.getById(this.articuloId).pipe(
+      timeout(10000)
+    ).subscribe({
       next: (data) => {
         this.articulo = data;
         if (this.pedidoId && this.articulo?.pedidos) {
@@ -87,39 +116,74 @@ export class FormPedidoComponent implements OnInit {
           }
         }
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
-        this.errorMessage = 'No se pudo cargar el artículo asociado.';
+        this.errorMessage = this.isEdit
+          ? 'No se pudo cargar la informacion del pedido. Intenta nuevamente.'
+          : 'No se pudo cargar informacion del articulo (puedes continuar creando el pedido).';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
 
-  savePedido(): void {
+  savePedido(form?: NgForm): void {
     this.errorMessage = '';
+
+    if (form?.invalid) {
+      form.control.markAllAsTouched();
+      this.errorMessage = 'Completa los campos obligatorios antes de guardar.';
+      return;
+    }
+
+    if (this.isSubmitting) {
+      return;
+    }
+
     if (!this.articuloId) {
       this.errorMessage = 'Artículo no válido.';
       return;
     }
 
+    this.isSubmitting = true;
+
     if (this.pedidoId) {
-      this.pedidoService.update(this.pedidoId, this.pedido).subscribe({
+      this.pedidoService.update(this.pedidoId, this.pedido).pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+        })
+      ).subscribe({
         next: () => {
           const targetArticuloId = this.pedido.articuloId ?? this.articuloId;
           this.router.navigate([`/articulos/${targetArticuloId}`]);
         },
-        error: () => this.errorMessage = 'No se pudo actualizar el pedido.'
+        error: (error) => this.errorMessage = this.buildRequestError(error, 'No se pudo actualizar el pedido.')
       });
       return;
     }
 
-    this.pedidoService.create(this.articuloId, this.pedido, this.getOrCreateRequestKey()).subscribe({
+    this.pedidoService.create(this.articuloId, this.pedido, this.getOrCreateRequestKey()).pipe(
+      finalize(() => {
+        this.isSubmitting = false;
+      })
+    ).subscribe({
       next: () => {
         this.createRequestKey = '';
         this.router.navigate([`/articulos/${this.articuloId}`]);
       },
-      error: () => this.errorMessage = 'No se pudo crear el pedido.'
+      error: (error) => this.errorMessage = this.buildRequestError(error, 'No se pudo crear el pedido.')
     });
+  }
+
+  private buildRequestError(error: any, fallback: string): string {
+    if (error?.error?.message) {
+      return error.error.message;
+    }
+    if (error?.error?.error) {
+      return error.error.error;
+    }
+    return fallback;
   }
 
   private getOrCreateRequestKey(): string {
@@ -135,5 +199,14 @@ export class FormPedidoComponent implements OnInit {
 
   cancel(): void {
     this.router.navigate([`/articulos/${this.articuloId}`]);
+  }
+
+  goToCatalog(): void {
+    this.router.navigate(['/articulos']);
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }
