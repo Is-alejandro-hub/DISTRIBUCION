@@ -1,0 +1,25 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Frontend / Angular / Node
+frontend/node_modules/
+frontend/out-tsc/
+frontend/dist/
+frontend/.angular/
+frontend/.vscode/
+frontend/coverage/
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Environment and local overrides
+.env
+.env.*
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-prod.properties
